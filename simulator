@@ -1,3 +1,181 @@
-class Simulator
-  pass
-  
+import gymnasium as gym
+from gymnasium.spaces import Discrete
+from dataclasses import dataclass
+from heapq import heappush, heappop
+
+from dataclass_definition import Order, Equipment, Operation, EquipmentAvailability, OperationEntry
+from input import read_data
+
+class Simulator:
+    """
+    Event-driven, professional-grade job shop scheduling environment.
+    Handles multiple orders, equipment types (oven / external), and availability windows.
+    Designed for scalability.
+    """
+
+    def __init__(self):
+        self.initial_state = read_data()
+
+        # Action mapping
+        self.action_map = self._build_action_map()
+        self.n_actions = len(self.action_map)
+        self.action_space = Discrete(self.n_actions)
+
+        # Lookup dictionaries for fast access
+        self.orders = self.initial_state.orders
+        self.order_lookup = {o.id: o for o in self.orders}
+        self.routing_lookup = {r.id: r for r in self.initial_state.routing.values()}
+        self.equipment_lookup = {eq.id: eq for eq in self.initial_state.equipment.values()}
+        self.equipment_availability = self.initial_state.equipment_availability
+
+        # Runtime environment state
+        self.internal_clock: int = 0
+        self.order_progress = {o.id: 0 for o in self.orders}  # next operation index
+        self.order_ready_time = {o.id: 0 for o in self.orders}  # earliest start time
+        self.equipment_busy_until = {eq.id: 0 for eq in self.initial_state.equipment.values()}  # tracks busy time
+        self.schedule_log: list[OperationEntry] = []
+
+        # Precompute total operations per order
+        self.order_operation_count = {o.id: len(self.routing_lookup[o.routing_id].operations) for o in self.orders}
+
+        # Event queue: (time, event_type, details)
+        self.event_queue = []
+
+    # --------------------------------------------------------
+    # Action mapping and valid actions
+    # --------------------------------------------------------
+    def _build_action_map(self) -> dict[int, tuple[int, int]]:
+        action_map = {}
+        action_id = 0
+        for order in self.orders:
+            routing = self.routing_lookup[order.routing_id]
+            for op_index, _ in enumerate(routing.operations):
+                action_map[action_id] = (order.id, op_index)
+                action_id += 1
+        return action_map
+
+    def get_valid_action_mask(self) -> list[bool]:
+        mask = [False] * self.n_actions
+        for action_id, (order_id, op_index) in self.action_map.items():
+            # 1. Check if order already complete
+            if self.order_progress[order_id] >= self.order_operation_count[order_id]:
+                continue
+
+            # 2. Precedence: only next operation allowed
+            if op_index != self.order_progress[order_id]:
+                continue
+
+            # 3. Get operation and equipment
+            order = self.order_lookup[order_id]
+            routing = self.routing_lookup[order.routing_id]
+            operation = routing.operations[op_index]
+            equipment = self.equipment_lookup[operation.equipment_id]
+
+            # 4. Equipment single-capacity constraint (oven)
+            if equipment.oven and self.equipment_busy_until[equipment.id] > self.internal_clock:
+                continue
+
+            # 5. Availability windows
+            windows = self.equipment_availability[str(equipment.id)]
+            earliest_start = max(self.internal_clock, self.order_ready_time[order_id])
+            feasible = False
+            for window in windows:
+                if window.status != "AVAILABLE":
+                    continue
+                start = max(earliest_start, window.start_second)
+                end = start + operation.process_time
+                if end <= window.end_second:
+                    feasible = True
+                    break
+            if not feasible:
+                continue
+
+            mask[action_id] = True
+        return mask
+
+    # --------------------------------------------------------
+    # Environment update
+    # --------------------------------------------------------
+    def update(self, action_id: int) -> None:
+        order_id, op_index = self.action_map[action_id]
+
+        order = self.order_lookup[order_id]
+        routing = self.routing_lookup[order.routing_id]
+        operation = routing.operations[op_index]
+        equipment = self.equipment_lookup[operation.equipment_id]
+
+        # Determine earliest feasible start time
+        start_time = max(self.internal_clock, self.order_ready_time[order_id], self.equipment_busy_until[equipment.id])
+
+        # Check availability windows
+        windows = self.equipment_availability[str(equipment.id)]
+        for window in windows:
+            if window.status != "AVAILABLE":
+                continue
+            candidate_start = max(start_time, window.start_second)
+            candidate_end = candidate_start + operation.process_time
+            if candidate_end <= window.end_second:
+                start_time = candidate_start
+                break
+
+        # Set operation start/end
+        operation.start_time = start_time
+        operation.end_time = start_time + operation.process_time
+
+        # Update equipment busy (only for ovens)
+        if equipment.oven:
+            self.equipment_busy_until[equipment.id] = operation.end_time
+
+        # Update order progress and ready time
+        self.order_progress[order_id] += 1
+        self.order_ready_time[order_id] = operation.end_time
+
+        # Log executed operation
+        self.schedule_log.append(
+            OperationEntry(
+                equipment_id=str(equipment.id),
+                order_id=str(order_id),
+                operation_id=str(operation.id),
+                start_offset_secs=operation.start_time,
+                end_offset_secs=operation.end_time
+            )
+        )
+
+        # Advance internal clock
+        self.internal_clock = operation.end_time
+
+    # --------------------------------------------------------
+    # Terminal condition
+    # --------------------------------------------------------
+    def terminal(self) -> bool:
+        return all(self.order_progress[order.id] == self.order_operation_count[order.id] for order in self.orders)
+
+    # --------------------------------------------------------
+    # Agent interaction
+    # --------------------------------------------------------
+    def interact(self, action: int) -> tuple[float, bool, bool]:
+        """
+        Step function for agent:
+        - Advances internal clock if no valid actions.
+        - Executes the chosen action.
+        """
+        valid_mask = self.get_valid_action_mask()
+
+        # If no valid actions, jump to next event (idle handling)
+        while not any(valid_mask):
+            # Find next earliest event (order ready time or equipment availability)
+            next_times = [self.order_ready_time[o.id] for o in self.orders] + \
+                         [ea.start_second for eq_list in self.equipment_availability.values() for ea in eq_list if ea.status == "AVAILABLE"]
+            self.internal_clock = min(next_times)
+            valid_mask = self.get_valid_action_mask()
+            if self.terminal():
+                return 0.0, True, False  # reward, done, truncated
+
+        # Execute chosen action
+        self.update(action)
+
+        done = self.terminal()
+        reward = 0.0
+        truncated = False
+
+        return reward, done, truncated
