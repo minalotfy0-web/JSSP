@@ -1,0 +1,86 @@
+{
+    "100": [
+        {
+            "id": 100,
+            "start_second": 0,
+            "end_second": 200,
+            "status": "AVAILABLE"
+        }
+    ],
+    "101": [
+        {
+            "id": 101,
+            "start_second": 0,
+            "end_second": 50,
+            "status": "AVAILABLE"
+        },
+        {
+            "id": 101,
+            "start_second": 50,
+            "end_second": 70,
+            "status": "UNAVAILABLE"
+        },
+        {
+            "id": 101,
+            "start_second": 70,
+            "end_second": 120,
+            "status": "AVAILABLE"
+        },
+        {
+            "id": 101,
+            "start_second": 120,
+            "end_second": 140,
+            "status": "UNAVAILABLE"
+        },
+        {
+            "id": 101,
+            "start_second": 140,
+            "end_second": 190,
+            "status": "AVAILABLE"
+        },
+        {
+            "id": 101,
+            "start_second": 190,
+            "end_second": 210,
+            "status": "UNAVAILABLE"
+        }
+    ],
+    "102": [
+        {
+            "id": 102,
+            "start_second": 0,
+            "end_second": 50,
+            "status": "AVAILABLE"
+        },
+        {
+            "id": 102,
+            "start_second": 50,
+            "end_second": 70,
+            "status": "UNAVAILABLE"
+        },
+        {
+            "id": 102,
+            "start_second": 70,
+            "end_second": 120,
+            "status": "AVAILABLE"
+        },
+        {
+            "id": 102,
+            "start_second": 120,
+            "end_second": 140,
+            "status": "UNAVAILABLE"
+        },
+        {
+            "id": 102,
+            "start_second": 140,
+            "end_second": 190,
+            "status": "AVAILABLE"
+        },
+        {
+            "id": 102,
+            "start_second": 190,
+            "end_second": 210,
+            "status": "UNAVAILABLE"
+        }
+    ]
+}

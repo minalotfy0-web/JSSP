@@ -1,0 +1,27 @@
+[
+  {
+    "id": 1,
+    "routing_id": 1,
+    "priority": 5
+  },
+  {
+    "id": 2,
+    "routing_id": 1,
+    "priority": 5
+  },
+  {
+    "id": 3,
+    "routing_id": 1,
+    "priority": 5
+  },
+  {
+    "id": 4,
+    "routing_id": 2,
+    "priority": 5
+  },
+  {
+    "id": 5,
+    "routing_id": 2,
+    "priority": 5
+  }
+]

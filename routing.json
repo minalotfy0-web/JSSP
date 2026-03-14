@@ -1,0 +1,27 @@
+{
+  "1": {
+    "id": 1,
+    "operations": [
+      {
+        "id": 1,
+        "equipment_id": 100,
+        "process_time": 20
+      }
+    ]
+  },
+  "2": {
+    "id": 2,
+    "operations": [
+      {
+        "id": 1,
+        "equipment_id": 101,
+        "process_time": 30
+      },
+      {
+        "id": 2,
+        "equipment_id": 102,
+        "process_time": 30
+      }
+    ]
+  }
+}
