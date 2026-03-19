@@ -1,2 +1,6 @@
 chili==2.9.0
 gymnasium==1.2.0
+numpy
+sb3-contrib
+pandas
+plotly
