@@ -1,3 +1,5 @@
+from config import MAKESPAN_SCALE, STEP_SCALE, INFEASIBLE_PENALTY
+
 class RewardBuilder:
     """
    Stateful reward builder — one instance per environment lifetime.
