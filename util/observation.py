@@ -1,6 +1,6 @@
 import numpy as np
 from gymnasium.spaces import Dict, Box
-
+from config import TIME_SCALE
 
 class ObservationBuilder:
     """
@@ -10,7 +10,7 @@ class ObservationBuilder:
    """
 
 
-    TIME_SCALE = 500.0  # tune to your max window end_second
+    TIME_SCALE = TIME_SCALE  # tune to your max window end_second
 
     def __init__(self, simulator):
         self.sim           = simulator
