@@ -46,6 +46,7 @@ common/
 
 train.py            ← MaskablePPO training loop
 test.py             ← Load model, run episode, plot Gantt chart
+config.py           ← All hyperparameters and constants in one place
 ```
 
 ---
