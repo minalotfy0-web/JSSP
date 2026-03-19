@@ -1,14 +1,14 @@
 import time
-
+from config import  OrderId, ActionId, TimeSeconds
 from gymnasium.spaces import Discrete
 from util.dataclass_definition import OperationEntry
 from common.input import read_data
 import numpy as np
 
 
-OrderId = int
-ActionId = int
-TimeSeconds = int
+OrderId = OrderId
+ActionId = ActionId
+TimeSeconds = TimeSeconds
 
 
 class Simulator:
