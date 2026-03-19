@@ -1,7 +1,7 @@
 # Job Shop Scheduling Problem — RL Environment
 
 A Gymnasium-compatible reinforcement learning environment for the 
-Job Shop Scheduling Problem (JSSP), built for Phantasma Labs interview task.
+Job Shop Scheduling Problem (JSSP), built for Phantasma Labs.
 
 > **Note on AI usage:** Claude (Anthropic) was used as a coding assistant 
 > throughout this project. All architectural decisions, bug diagnosis, and 
