@@ -2,7 +2,7 @@ import os
 from datetime import datetime
 from sb3_contrib import MaskablePPO
 from env.jssp_env import JSSPEnv
-
+from config import (TOTAL_TIMESTEPS, N_EPOCHS, GAMMA, LEARNING_RATE, ENT_COEF, CLIP_RANGE, N_STEPS_MULTIPLIER, BATCH_SIZE_MULTIPLIER)
 
 def create_run_dir():
     now = datetime.now()
@@ -28,13 +28,13 @@ def train(timesteps=500_000):
         "MultiInputPolicy",
         env,
         verbose=1,
-        n_steps=n_orders * 20,   # 20 full episodes per rollout
-        batch_size=n_orders * 4, # divides n_steps
-        n_epochs=10,
-        gamma=1.0,
-        learning_rate=3e-3,
-        ent_coef=0.05,
-        clip_range=0.2,
+        n_steps=n_orders * N_STEPS_MULTIPLIER,   # 20 full episodes per rollout
+        batch_size=n_orders * BATCH_SIZE_MULTIPLIER, # divides n_steps
+        n_epochs=N_EPOCHS,
+        gamma=GAMMA,
+        learning_rate=LEARNING_RATE,
+        ent_coef=ENT_COEF,
+        clip_range=CLIP_RANGE,
         tensorboard_log=os.path.join(run_path, "logs"),
     )
 
@@ -43,4 +43,6 @@ def train(timesteps=500_000):
 
 
 if __name__ == "__main__":
-    train(timesteps=10_000)
+
+
+    train(timesteps=TOTAL_TIMESTEPS)
