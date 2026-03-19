@@ -38,14 +38,14 @@ util/
   observation.py    ← Builds normalised observation dict for PPO
   reward.py         ← Per-step and terminal reward computation
   dataclass_definition.py
+  gantt_plot.py       ← Plotly Gantt chart generation
 
 common/
   input.py          ← Reads JSON input data into dataclasses
 
-gantt_plot.py       ← Plotly Gantt chart generation
+
 train.py            ← MaskablePPO training loop
 test.py             ← Load model, run episode, plot Gantt chart
-config.py           ← All hyperparameters and constants in one place
 ```
 
 ---
