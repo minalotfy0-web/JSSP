@@ -14,7 +14,8 @@ class Equipment:
     id: int
     external: bool
     oven: bool
-    busy: bool
+    busy: bool = False
+
 
 @dataclass
 class EquipmentAvailability:
@@ -33,9 +34,9 @@ class Operation:
     id: int
     equipment_id: int
     process_time: int
-    completed: bool
-    start_time: int
-    end_time: int
+    completed: bool = False
+    start_time: int = 0
+    end_time: int = 0
 
 
 @dataclass
@@ -53,10 +54,9 @@ class Order:
     id: int
     routing_id: int
     priority: int
-    completed: bool
-    start_time: int
-    end_time: int
-
+    completed: bool = False
+    start_time: int = 0
+    end_time: int = 0
 
 
 @dataclass

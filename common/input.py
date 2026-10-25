@@ -5,7 +5,7 @@ import os
 from typing import Any
 from chili import decode
 
-from dataclass_definition import (
+from util.dataclass_definition import (
     Equipment,
     GymInput,
     Order,
@@ -14,14 +14,18 @@ from dataclass_definition import (
 )
 
 
-def read_data() -> GymInput:
+DEFAULT_INPUT_DIR = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "input_json_files"
+)
+
+
+def read_data(folder_location: str = DEFAULT_INPUT_DIR) -> GymInput:
     """
-    Read data from the given directory.
+    Read data from the given directory (defaults to <repo>/input_json_files).
 
     Converts the data from json in the given input directory and
     returns the Dataclass InferenceInput.
     """
-    folder_location = "./input_json_files/"
     orders_json = read_json_file(folder_location, "orders.json")
     orders = [decode(d, Order) for d in orders_json]
     routing_json = read_json_file(folder_location, "routing.json")

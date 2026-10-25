@@ -9,12 +9,11 @@ TimeSeconds  = int
 TIME_SCALE: float = 500.0
 
 # ── Reward ─────────────────────────────────────────────────────────────────────
-MAKESPAN_SCALE:     float = 1.0 / TIME_SCALE   # normalise terminal makespan penalty
-STEP_SCALE:         float = 1.0 / TIME_SCALE   # normalise per-step duration penalty
-INFEASIBLE_PENALTY: float = -1.0               # penalty per infeasible op
+MAKESPAN_SCALE:     float = 1.0 / TIME_SCALE   # reward per second of makespan growth
+INFEASIBLE_PENALTY: float = -1.0               # one-off penalty per op that becomes infeasible
 
 # ── Simulator ──────────────────────────────────────────────────────────────────
-MAX_CLOCK_ADVANCES: int = 10_000               # safety cap on clock-advance loop
+MAX_CLOCK_ADVANCES: int = 10_000               # safety cap on clock-advance loop per step
 
 # ── Training ───────────────────────────────────────────────────────────────────
 TOTAL_TIMESTEPS: int   = 500_000

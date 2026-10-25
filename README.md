@@ -21,7 +21,7 @@ according to their routing (sequence of operations).
 | Constraint | Description |
 |---|---|
 | Precedence | Operations within a routing must run in sequence |
-| Oven capacity | Single job at a time |
+| Oven capacity | Single job at a time; free gaps between earlier bookings can be reused |
 | Oven time-block | Operation must fit entirely within one availability window — cannot bridge across an unavailability gap |
 | External Cooperation | Unlimited parallel jobs, no window constraint |
 | No-wait | Once started, an operation runs to completion |
@@ -35,8 +35,8 @@ env/
   simulator.py      ← Core scheduling engine
 
 util/
-  observation.py    ← Builds normalised observation dict for PPO
-  reward.py         ← Per-step and terminal reward computation
+  observation.py    ← Builds normalised observation dict for PPO (incl. next-slot start, clock, priority)
+  reward.py         ← Dense reward: -makespan growth per step, one-off infeasible penalty
   dataclass_definition.py
   gantt_plot.py       ← Plotly Gantt chart generation
 
@@ -45,7 +45,8 @@ common/
 
 
 train.py            ← MaskablePPO training loop
-test.py             ← Load model, run episode, plot Gantt chart
+evaluate.py         ← Load model, run episode, plot Gantt chart
+tests/              ← pytest suite (constraints, rewards, observations)
 config.py           ← All hyperparameters and constants in one place
 ```
 
@@ -103,7 +104,7 @@ pip install -r requirements.txt
 python train.py
 
 # test latest run + generate Gantt chart
-python test.py
+python evaluate.py
 ```
 
 ---
@@ -121,7 +122,32 @@ Gantt chart saved to `runs/<date>/<time>/plots/` as an interactive HTML file.
 
 ## Stack
 
-- Python 3.11
+- Python 3.10+ (CI runs 3.10, 3.11, 3.12)
 - Gymnasium
 - sb3-contrib (MaskablePPO)
 - Plotly
+
+---
+
+## Tests
+
+```bash
+pip install -r requirements.txt
+pytest
+```
+
+Covers precedence, oven capacity, oven time-blocks, reward bookkeeping, observation
+shape, and episode termination when an operation can never fit.
+
+## Behaviour notes
+
+- **Reward:** each step returns `-(makespan growth) / TIME_SCALE`, so the episode return
+  is exactly `-makespan / TIME_SCALE`. Each op that becomes infeasible costs
+  `INFEASIBLE_PENALTY` once.
+- **Deadlocks:** if nothing is schedulable and the clock cannot advance, the remaining
+  ops are marked infeasible and the episode ends, so the action mask is never all-False
+  mid-episode.
+- **External Cooperation** ignores its availability windows by design (see the
+  constraint table); only ovens are window-constrained.
+- **Input location:** `read_data()` resolves `input_json_files/` relative to the repo,
+  so scripts work from any working directory.

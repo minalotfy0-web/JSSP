@@ -19,7 +19,7 @@ def create_run_dir():
     return base_path
 
 
-def train(timesteps=500_000):
+def train(timesteps: int = TOTAL_TIMESTEPS):
     run_path = create_run_dir()
     env      = JSSPEnv()
     n_orders = len(env.sim.orders)
@@ -28,8 +28,8 @@ def train(timesteps=500_000):
         "MultiInputPolicy",
         env,
         verbose=1,
-        n_steps=n_orders * N_STEPS_MULTIPLIER,   # 20 full episodes per rollout
-        batch_size=n_orders * BATCH_SIZE_MULTIPLIER, # divides n_steps
+        n_steps=n_orders * N_STEPS_MULTIPLIER,   # rollout length (see config)
+        batch_size=n_orders * BATCH_SIZE_MULTIPLIER, # must divide n_steps
         n_epochs=N_EPOCHS,
         gamma=GAMMA,
         learning_rate=LEARNING_RATE,
@@ -43,6 +43,4 @@ def train(timesteps=500_000):
 
 
 if __name__ == "__main__":
-
-
     train(timesteps=TOTAL_TIMESTEPS)

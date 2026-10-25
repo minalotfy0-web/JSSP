@@ -4,3 +4,5 @@ numpy
 sb3-contrib
 pandas
 plotly
+tensorboard
+pytest
