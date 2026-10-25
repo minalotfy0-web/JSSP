@@ -11,7 +11,7 @@ class GanttPlotter:
       Ovens         → one shared row per equipment (single-capacity, no overlap)
       External Coop → one sub-row per order (parallel jobs)
 
-    Equipment type is inferred from the schedule itself via overlap detection — no equipment metadata required.
+    Equipment type comes from the optional equipment_lookup; without it, it is inferred from overlapping jobs.
     """
 
     _COLORS = [
@@ -20,7 +20,7 @@ class GanttPlotter:
     ]
 
     @staticmethod
-    def plot(schedule_log: list[OperationEntry]):
+    def plot(schedule_log: list[OperationEntry], equipment_lookup: dict | None = None):
         """
         Build and return a Plotly Figure from the schedule log.
         Returns None if schedule_log is empty.
@@ -52,6 +52,12 @@ class GanttPlotter:
                     return True
             return False
 
+        def is_external(eq_id: str, entries: list[OperationEntry]) -> bool:
+            """Use equipment metadata when given, else infer from overlapping jobs."""
+            if equipment_lookup is not None and int(eq_id) in equipment_lookup:
+                return not equipment_lookup[int(eq_id)].oven
+            return has_parallel(entries)
+
         # Build ordered y-axis rows
         # Ovens → single row
         # Ext coop → one row per order
@@ -60,7 +66,7 @@ class GanttPlotter:
 
         for eq_id in sorted(by_equipment.keys()):
             entries = by_equipment[eq_id]
-            if has_parallel(entries):
+            if is_external(eq_id, entries):
                 # External cooperation — sub-row per order
                 eq_orders = sorted(set(e.order_id for e in entries))
                 for order_id in eq_orders:
