@@ -52,6 +52,30 @@ config.py           ← All hyperparameters and constants in one place
 
 ---
 
+## Code Walkthrough Diagrams
+
+### System overview
+How the training and evaluation scripts, the MaskablePPO agent, the Gymnasium environment and the simulator fit together.
+
+![JSSP code overview](docs/diagrams/overview.svg)
+
+### One agent step
+What happens in a single `action_masks()` + `env.step(action)` call: mask, schedule and advance the clock, observe, reward, return.
+
+![One env.step() call](docs/diagrams/step.svg)
+
+### Scheduling logic in `Simulator.interact()`
+Earliest start, the oven vs. external-cooperation split, the oven window and gap search, and how the clock loop guarantees every episode ends.
+
+![Simulator.interact() scheduling logic](docs/diagrams/scheduling.svg)
+
+### Train → evaluate pipeline
+From `create_run_dir()` through PPO rollouts and updates to the saved model, the deterministic evaluation and the Gantt chart.
+
+![Train to evaluate pipeline](docs/diagrams/pipeline.svg)
+
+---
+
 ## Key Design Decisions
 
 **Action space = orders, not (order, op_index) pairs**  
